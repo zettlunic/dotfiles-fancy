@@ -1,0 +1,53 @@
+# ─── Ghostty Terminal Configuration ───────────────────────────
+# Docs: https://ghostty.org/docs/config
+
+# ─── Font ─────────────────────────────────────────────────────
+font-family = MesloLGS Nerd Font
+font-size = 14
+
+# ─── Theme & Appearance ──────────────────────────────────────
+theme = catppuccin-mocha
+background-opacity = 0.95
+window-padding-x = 8
+window-padding-y = 4
+window-decoration = true
+macos-titlebar-style = tabs
+
+# ─── Cursor ───────────────────────────────────────────────────
+cursor-style = bar
+cursor-style-blink = false
+
+# ─── Shell Integration ────────────────────────────────────────
+shell-integration = zsh
+shell-integration-features = cursor,sudo,title
+
+# ─── Clipboard ────────────────────────────────────────────────
+copy-on-select = clipboard
+clipboard-paste-protection = false
+
+# ─── Mouse ────────────────────────────────────────────────────
+mouse-scroll-multiplier = 3
+focus-follows-mouse = false
+
+# ─── Keybindings ──────────────────────────────────────────────
+# Splits
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down
+keybind = super+alt+left=goto_split:left
+keybind = super+alt+right=goto_split:right
+keybind = super+alt+up=goto_split:top
+keybind = super+alt+down=goto_split:bottom
+keybind = super+shift+enter=toggle_split_zoom
+
+# Tabs
+keybind = super+t=new_tab
+keybind = super+shift+left=previous_tab
+keybind = super+shift+right=next_tab
+
+# Font size
+keybind = super+equal=increase_font_size:1
+keybind = super+minus=decrease_font_size:1
+keybind = super+0=reset_font_size
+
+# Quick clear
+keybind = super+k=clear_screen

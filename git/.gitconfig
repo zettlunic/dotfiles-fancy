@@ -1,0 +1,24 @@
+[core]
+    autocrlf = input
+    safecrlf = true
+    excludesfile = ~/.gitignore_global
+[alias]
+    co = checkout
+    ci = commit
+    st = status
+    br = branch
+    hist = log --pretty=format:"%h %ad | %s%d [%an]" --graph
+    type = cat-file -t
+    dump = cat-file -p
+[color]
+    ui = auto
+[diff "localizablestrings"]
+    textconv = "iconv -f utf-16 -t utf-8"
+[user]
+    name = "Marcel Zanoni"
+    email = marcel.zanoni@erstegroup.com
+[filter "lfs"]
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+    required = true
