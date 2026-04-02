@@ -73,3 +73,6 @@ cask "tuist"
 cask "visual-studio-code"
 # Install and switch between multiple versions of Xcode
 cask "xcodes-app"
+vscode "github.copilot-chat"
+vscode "llvm-vs-code-extensions.lldb-dap"
+vscode "swiftlang.swift-vscode"

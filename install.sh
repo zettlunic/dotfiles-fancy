@@ -69,10 +69,10 @@ fi
 # ─── 2. Brew Bundle ───────────────────────────────────────────
 info "Installing Homebrew packages..."
 if $DRY_RUN; then
-  dry "Would run: brew bundle --file=$DOTFILES_DIR/Brewfile --no-lock"
+  dry "Would run: brew bundle --file=$DOTFILES_DIR/Brewfile"
   brew bundle check --file="$DOTFILES_DIR/Brewfile" 2>&1 || true
 else
-  brew bundle --file="$DOTFILES_DIR/Brewfile" --no-lock
+  brew bundle --file="$DOTFILES_DIR/Brewfile"
   ok "Homebrew packages installed"
 fi
 
