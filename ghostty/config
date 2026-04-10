@@ -6,7 +6,7 @@ font-family = MesloLGS Nerd Font
 font-size = 14
 
 # ─── Theme & Appearance ──────────────────────────────────────
-theme = catppuccin-mocha
+theme = Catppuccin Mocha
 background-opacity = 0.95
 window-padding-x = 8
 window-padding-y = 4

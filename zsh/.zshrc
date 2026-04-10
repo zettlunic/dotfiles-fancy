@@ -74,3 +74,4 @@ zstyle ':fzf-tab:complete:z:*' fzf-preview 'eza -1 --icons --color=always $realp
 
 # ─── Local overrides (secrets, machine-specific) ──────────────
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+export PATH="$HOME/.local/bin:$PATH"
