@@ -1,0 +1,23 @@
+# Work profile additions to the shared Brewfile.
+tap "atlassian/acli"
+
+# Spell checker with better logic than ispell
+brew "aspell"
+# OWASP dependency-check
+brew "dependency-check"
+# Git extension for versioning large files
+brew "git-lfs"
+# MCP server for Atlassian tools (Confluence, Jira)
+brew "mcp-atlassian"
+# Polyglot runtime manager (asdf rust clone)
+brew "mise"
+# Development kit for the Java programming language
+brew "openjdk@21"
+# Command-line utility to interact with Sentry
+brew "sentry-cli"
+# Launcher to analyze a project with SonarQube
+brew "sonar-scanner"
+# Software to interact with Atlassian Cloud from the terminal
+brew "atlassian/acli/acli"
+# Create, maintain, and interact with Xcode projects at scale
+cask "tuist"

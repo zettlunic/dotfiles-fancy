@@ -17,10 +17,9 @@ SAVEHIST=100000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
 # ─── Environment ──────────────────────────────────────────────
-export JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 export GEM_HOME="$HOME/.gem"
 export RBENV_ROOT="$HOME/.rbenv"
-export PATH="$JAVA_HOME/bin:$GEM_HOME/bin:$HOME/.rbenv/bin:$PATH"
+export PATH="$GEM_HOME/bin:$HOME/.rbenv/bin:$PATH"
 
 # ─── Tool init (fast ones only — lazy-load the rest) ──────────
 eval "$(rbenv init - --no-rehash)"
@@ -71,6 +70,9 @@ alias cleardd='rm -rf ~/Library/Developer/Xcode/DerivedData/*'
 zstyle ':fzf-tab:*' fzf-flags --height=40% --layout=reverse --border
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons --color=always $realpath'
 zstyle ':fzf-tab:complete:z:*' fzf-preview 'eza -1 --icons --color=always $realpath'
+
+# ─── Profile overrides (selected by install.sh) ──────────────
+[[ -f ~/.zshrc.profile ]] && source ~/.zshrc.profile
 
 # ─── Local overrides (secrets, machine-specific) ──────────────
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

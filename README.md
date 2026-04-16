@@ -1,70 +1,85 @@
 # dotfiles-work
 
-macOS development environment setup for iOS/multiplatform work. One command to go from a fresh Mac to a fully configured terminal.
+macOS development environment setup for iOS/multiplatform work and personal use.
+Use one profile per machine (`personal` or `work`) during install.
 
-## What's Included
+## Profiles
 
-| Category | Tools |
-|---|---|
-| **Terminal** | [Ghostty](https://ghostty.org) with catppuccin theme, splits, Nerd Font |
-| **Shell** | Zsh + [Oh My Zsh](https://ohmyz.sh) + [starship](https://starship.rs) prompt |
-| **History** | [atuin](https://atuin.sh) — searchable, synced shell history |
-| **Navigation** | [zoxide](https://github.com/ajeetdsouza/zoxide) + [fzf-tab](https://github.com/Aloxaf/fzf-tab) |
-| **Completions** | [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) + [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) |
-| **Modern CLI** | [eza](https://eza.rocks) (ls), [bat](https://github.com/sharkdp/bat) (cat), [ripgrep](https://github.com/BurntSushi/ripgrep) (grep), [fzf](https://github.com/junegunn/fzf) |
-| **Dev** | rbenv, nvm (lazy-loaded), openjdk@21, swiftgen, xcbeautify, sentry-cli |
-| **Apps** | VS Code, Raycast, iStat Menus, Xcodes, Tuist, Copilot CLI, Claude Code |
+- `personal`: installs the shared baseline plus personal profile overlays.
+- `work`: installs the shared baseline plus work-only tooling overlays.
+
+A machine is expected to use one active profile at a time.
 
 ## Quick Start
 
 ```bash
 git clone git@github.com:YOUR_ORG/dotfiles-work.git ~/Projects/dotfiles-work
 cd ~/Projects/dotfiles-work
-./install.sh
+./install.sh --profile personal
 ```
 
-Then open Ghostty.
+Work machine example:
+
+```bash
+./install.sh --profile work --git-name "Your Name" --git-email "you@company.com"
+```
+
+You can also provide values through environment variables:
+
+```bash
+DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@company.com" ./install.sh
+```
 
 ## What `install.sh` Does
 
 1. Installs Homebrew (if missing)
-2. Installs all packages from `Brewfile`
-3. Installs Oh My Zsh + plugins
-4. Symlinks config files to their expected locations
-5. Creates `~/.zshrc.local` for secrets (not tracked by git)
-6. Imports existing zsh history into atuin
+2. Installs packages from shared `Brewfile`
+3. Installs packages from `profiles/<profile>/Brewfile`
+4. Installs Oh My Zsh + plugins
+5. Symlinks shared configs and profile shell config
+6. Creates `~/.gitconfig.profile` if missing
+7. Creates `~/.zshrc.local` if missing
+8. Imports existing zsh history into atuin
 
-The script is **idempotent** — safe to re-run anytime.
+The script is idempotent and safe to re-run.
+
+## Public-Safe Defaults
+
+This repository is structured to be publishable publicly:
+
+- No personal or company tokens in tracked files
+- No machine-specific usernames/paths in tracked defaults
+- Git identity is stored in `~/.gitconfig.profile` (outside the repo)
+- Secrets live in `~/.zshrc.local` (outside the repo)
+
+## Prompt Theme
+
+`starship/starship.toml` is set to the official Starship `gruvbox-rainbow` preset.
 
 ## File Layout
 
+```text
+├── install.sh
+├── Brewfile
+├── profiles/
+│   ├── personal/
+│   │   ├── Brewfile
+│   │   └── zsh/.zshrc.profile
+│   └── work/
+│       ├── Brewfile
+│       └── zsh/.zshrc.profile
+├── zsh/.zshrc
+├── ghostty/config
+├── starship/starship.toml
+├── git/.gitconfig
+└── git/.gitignore_global
 ```
-├── install.sh              # Bootstrap script
-├── Brewfile                # Homebrew packages
-├── zsh/.zshrc              # → ~/.zshrc
-├── ghostty/config          # → ~/.config/ghostty/config
-├── starship/starship.toml  # → ~/.config/starship.toml
-├── git/.gitconfig          # → ~/.gitconfig
-├── git/.gitignore_global   # → ~/.gitignore_global
-└── macos/defaults.sh       # macOS system prefs (optional)
-```
 
-## Secrets
+## Secrets and Local Overrides
 
-Secrets live in `~/.zshrc.local` (gitignored, created by `install.sh`):
-
-```bash
-# Artifact store credentials
-ARTIFACT_STORE_HOST=jfrog.g-labs.io
-ARTIFACT_STORE_USER="youruser"
-export ARTIFACT_STORE_HOST ARTIFACT_STORE_USER
-artifact_store_secret() {
-  export ARTIFACT_STORE_SECRET="$(security find-generic-password -a $ARTIFACT_STORE_USER -s $ARTIFACT_STORE_HOST -w)"
-}
-
-# GitHub — prefer `gh auth login` over static tokens
-# export GITHUB_API_TOKEN="..."
-```
+- `~/.zshrc.profile`: symlinked profile-specific shell settings (`personal` or `work`)
+- `~/.zshrc.local`: machine-specific secrets and local overrides
+- `~/.gitconfig.profile`: machine-specific Git identity
 
 ## Key Shortcuts
 

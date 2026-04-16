@@ -2,28 +2,120 @@
 set -euo pipefail
 
 # ──────────────────────────────────────────────────────────────
-# dotfiles-work installer
-# Usage: ./install.sh [--dry-run]
+# dotfiles installer
+# Usage: ./install.sh --profile <personal|work> [--git-name ...] [--git-email ...] [--dry-run]
 # Safe to re-run — all operations are idempotent.
 # ──────────────────────────────────────────────────────────────
 
 DRY_RUN=false
-[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=true
+PROFILE="${DOTFILES_PROFILE:-}"
+GIT_NAME="${DOTFILES_GIT_NAME:-}"
+GIT_EMAIL="${DOTFILES_GIT_EMAIL:-}"
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  ./install.sh --profile <personal|work> [options]
+
+Options:
+  --profile <name>      Required. One of: personal, work
+  --git-name <name>     Optional. Writes user.name to ~/.gitconfig.profile
+  --git-email <email>   Optional. Writes user.email to ~/.gitconfig.profile
+  --dry-run             Print actions without applying changes
+  -h, --help            Show this help
+
+Environment variable fallbacks:
+  DOTFILES_PROFILE
+  DOTFILES_GIT_NAME
+  DOTFILES_GIT_EMAIL
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run)
+      DRY_RUN=true
+      ;;
+    --profile)
+      [[ $# -ge 2 ]] || {
+        echo "Error: --profile requires a value"
+        usage
+        exit 1
+      }
+      PROFILE="$2"
+      shift
+      ;;
+    --profile=*)
+      PROFILE="${1#*=}"
+      ;;
+    --git-name)
+      [[ $# -ge 2 ]] || {
+        echo "Error: --git-name requires a value"
+        usage
+        exit 1
+      }
+      GIT_NAME="$2"
+      shift
+      ;;
+    --git-name=*)
+      GIT_NAME="${1#*=}"
+      ;;
+    --git-email)
+      [[ $# -ge 2 ]] || {
+        echo "Error: --git-email requires a value"
+        usage
+        exit 1
+      }
+      GIT_EMAIL="$2"
+      shift
+      ;;
+    --git-email=*)
+      GIT_EMAIL="${1#*=}"
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown option '$1'"
+      usage
+      exit 1
+      ;;
+  esac
+  shift
+done
+
+case "$PROFILE" in
+  personal|work)
+    ;;
+  *)
+    echo "Error: --profile is required and must be one of: personal, work"
+    usage
+    exit 1
+    ;;
+esac
+
+PROFILE_DIR="$DOTFILES_DIR/profiles/$PROFILE"
+PROFILE_BREWFILE="$PROFILE_DIR/Brewfile"
+PROFILE_ZSHRC="$PROFILE_DIR/zsh/.zshrc.profile"
+GIT_PROFILE_FILE="$HOME/.gitconfig.profile"
+DOTFILES_PROFILE_MARKER="$HOME/.config/dotfiles/profile"
+
+[[ -f "$PROFILE_BREWFILE" ]] || {
+  echo "Error: missing profile Brewfile at $PROFILE_BREWFILE"
+  exit 1
+}
+[[ -f "$PROFILE_ZSHRC" ]] || {
+  echo "Error: missing profile zsh file at $PROFILE_ZSHRC"
+  exit 1
+}
 
 info()  { printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
 ok()    { printf "\033[1;32m✓ %s\033[0m\n" "$1"; }
 warn()  { printf "\033[1;33m⚠ %s\033[0m\n" "$1"; }
 dry()   { printf "\033[1;36m🔍 [dry-run] %s\033[0m\n" "$1"; }
-
-run() {
-  if $DRY_RUN; then
-    dry "$*"
-  else
-    "$@"
-  fi
-}
 
 symlink() {
   local src="$1" dst="$2"
@@ -48,11 +140,80 @@ symlink() {
   ok "Linked $dst → $src"
 }
 
+default_email_for_profile() {
+  case "$1" in
+    work) echo "you@company.com" ;;
+    *) echo "you@example.com" ;;
+  esac
+}
+
+ensure_git_profile() {
+  local default_email
+  default_email="$(default_email_for_profile "$PROFILE")"
+
+  if [ -f "$GIT_PROFILE_FILE" ]; then
+    if ! grep -q "Git identity for the '$PROFILE' profile" "$GIT_PROFILE_FILE" 2>/dev/null; then
+      warn "$GIT_PROFILE_FILE exists and may not match profile '$PROFILE'. Review it before committing."
+    fi
+    ok "$GIT_PROFILE_FILE already exists"
+    return
+  fi
+
+  if $DRY_RUN; then
+    dry "Would create $GIT_PROFILE_FILE for profile '$PROFILE'"
+    return
+  fi
+
+  info "Creating $GIT_PROFILE_FILE..."
+  {
+    echo "# Git identity for the '$PROFILE' profile"
+    echo "[user]"
+
+    if [[ -n "$GIT_NAME" ]]; then
+      printf "    name = %s\n" "$GIT_NAME"
+    else
+      echo "    # name = Your Name"
+    fi
+
+    if [[ -n "$GIT_EMAIL" ]]; then
+      printf "    email = %s\n" "$GIT_EMAIL"
+    else
+      printf "    # email = %s\n" "$default_email"
+    fi
+
+    if [[ "$PROFILE" == "work" ]]; then
+      echo ""
+      echo "[filter \"lfs\"]"
+      echo "    clean = git-lfs clean -- %f"
+      echo "    smudge = git-lfs smudge -- %f"
+      echo "    process = git-lfs filter-process"
+      echo "    required = true"
+    fi
+  } > "$GIT_PROFILE_FILE"
+
+  chmod 600 "$GIT_PROFILE_FILE"
+
+  if [[ -z "$GIT_NAME" || -z "$GIT_EMAIL" ]]; then
+    warn "Update $GIT_PROFILE_FILE before committing (missing name/email)."
+  else
+    ok "Created $GIT_PROFILE_FILE"
+  fi
+}
+
 $DRY_RUN && echo "" && warn "DRY RUN — no changes will be made" && echo ""
+info "Selected profile: $PROFILE"
+if [ -f "$DOTFILES_PROFILE_MARKER" ]; then
+  PREVIOUS_PROFILE="$(tr -d '[:space:]' < "$DOTFILES_PROFILE_MARKER" 2>/dev/null || true)"
+  if [[ -n "${PREVIOUS_PROFILE:-}" && "$PREVIOUS_PROFILE" != "$PROFILE" ]]; then
+    warn "Profile switch detected: $PREVIOUS_PROFILE → $PROFILE. Review ~/.gitconfig.profile and ~/.zshrc.local."
+  fi
+fi
 
 # ─── 1. Homebrew ──────────────────────────────────────────────
 info "Checking Homebrew..."
-if ! command -v brew &>/dev/null; then
+if command -v brew &>/dev/null; then
+  ok "Homebrew already installed"
+else
   if $DRY_RUN; then
     dry "Would install Homebrew"
   else
@@ -62,17 +223,18 @@ if ! command -v brew &>/dev/null; then
       eval "$(/opt/homebrew/bin/brew shellenv)"
     fi
   fi
-else
-  ok "Homebrew already installed"
 fi
 
 # ─── 2. Brew Bundle ───────────────────────────────────────────
 info "Installing Homebrew packages..."
-if $DRY_RUN; then
+if ! command -v brew &>/dev/null; then
+  warn "Skipping brew bundle because Homebrew is not available in this shell."
+elif $DRY_RUN; then
   dry "Would run: brew bundle --file=$DOTFILES_DIR/Brewfile"
-  brew bundle check --file="$DOTFILES_DIR/Brewfile" 2>&1 || true
+  dry "Would run: brew bundle --file=$PROFILE_BREWFILE"
 else
   brew bundle --file="$DOTFILES_DIR/Brewfile"
+  brew bundle --file="$PROFILE_BREWFILE"
   ok "Homebrew packages installed"
 fi
 
@@ -119,39 +281,51 @@ done
 # ─── 5. Symlinks ─────────────────────────────────────────────
 info "Creating symlinks..."
 symlink "$DOTFILES_DIR/zsh/.zshrc"              "$HOME/.zshrc"
+symlink "$PROFILE_ZSHRC"                        "$HOME/.zshrc.profile"
 symlink "$DOTFILES_DIR/ghostty/config"          "$HOME/.config/ghostty/config"
 symlink "$DOTFILES_DIR/starship/starship.toml"  "$HOME/.config/starship.toml"
 symlink "$DOTFILES_DIR/git/.gitconfig"          "$HOME/.gitconfig"
 symlink "$DOTFILES_DIR/git/.gitignore_global"   "$HOME/.gitignore_global"
 
-# ─── 6. Local secrets file ───────────────────────────────────
+if $DRY_RUN; then
+  dry "Would write profile marker to $DOTFILES_PROFILE_MARKER"
+else
+  mkdir -p "$(dirname "$DOTFILES_PROFILE_MARKER")"
+  printf "%s\n" "$PROFILE" > "$DOTFILES_PROFILE_MARKER"
+  ok "Wrote profile marker to $DOTFILES_PROFILE_MARKER"
+fi
+
+# ─── 6. Git profile file ─────────────────────────────────────
+ensure_git_profile
+
+# ─── 7. Local secrets file ───────────────────────────────────
 if [ ! -f "$HOME/.zshrc.local" ]; then
   if $DRY_RUN; then
     dry "Would create ~/.zshrc.local with secret placeholders"
   else
     info "Creating ~/.zshrc.local for secrets..."
-    cat > "$HOME/.zshrc.local" << 'EOF'
+    cat > "$HOME/.zshrc.local" << 'LOCAL_EOF'
 # ─── Machine-specific config & secrets ────────────────────────
 # This file is sourced by .zshrc and NOT tracked by git.
 
-# Artifact store
-ARTIFACT_STORE_HOST=jfrog.g-labs.io
-ARTIFACT_STORE_USER="s4sbb"
-export ARTIFACT_STORE_HOST ARTIFACT_STORE_USER
-artifact_store_secret() {
-  export ARTIFACT_STORE_SECRET="$(security find-generic-password -a $ARTIFACT_STORE_USER -s $ARTIFACT_STORE_HOST -w)"
-}
+# Example artifact store credentials
+# ARTIFACT_STORE_HOST=artifact.example.com
+# ARTIFACT_STORE_USER="youruser"
+# export ARTIFACT_STORE_HOST ARTIFACT_STORE_USER
+# artifact_store_secret() {
+#   export ARTIFACT_STORE_SECRET="$(security find-generic-password -a $ARTIFACT_STORE_USER -s $ARTIFACT_STORE_HOST -w)"
+# }
 
 # GitHub — prefer `gh auth login` instead of a static token
 # export GITHUB_API_TOKEN="..."
-EOF
-    ok "Created ~/.zshrc.local — add your secrets there"
+LOCAL_EOF
+    ok "Created ~/.zshrc.local — add your machine secrets there"
   fi
 else
   ok "~/.zshrc.local already exists"
 fi
 
-# ─── 7. Atuin history import ─────────────────────────────────
+# ─── 8. Atuin history import ─────────────────────────────────
 info "Checking atuin history..."
 if command -v atuin &>/dev/null; then
   if ATUIN_COUNT=$(atuin history list --cmd-only 2>/dev/null | wc -l | awk '{print $1+0}') && [ "${ATUIN_COUNT:-0}" -gt 10 ]; then
@@ -172,6 +346,7 @@ echo ""
 ok "All done! Open a new Ghostty window to enjoy your setup."
 echo ""
 info "Next steps:"
+echo "  • Confirm ~/.gitconfig.profile has correct identity"
 echo "  • Add secrets to ~/.zshrc.local"
 echo "  • Run: atuin login (optional — sync history across machines)"
 echo "  • Set Ghostty as default terminal in System Settings"
