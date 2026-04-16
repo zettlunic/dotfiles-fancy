@@ -5,6 +5,8 @@
 brew "atuin"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
+# Resource monitor that shows usage and running processes
+brew "btop"
 # Modern, maintained replacement for ls
 brew "eza"
 # Command-line fuzzy finder written in Go
@@ -15,6 +17,8 @@ brew "gh"
 brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
+# Simple terminal UI for git commands
+brew "lazygit"
 # Interpreted, interactive, object-oriented programming language (stable default)
 brew "python"
 # Open-source, cross-platform JavaScript runtime environment
@@ -27,10 +31,14 @@ brew "starship"
 brew "swift-sh"
 # Swift code generator for assets, storyboards, Localizable.strings, etc.
 brew "swiftgen"
+# Terminal multiplexer
+brew "tmux"
 # Little beautifier tool for xcodebuild
 brew "xcbeautify"
 # Best command-line tool to install and switch between multiple versions of Xcode
 brew "xcodes"
+# Blazing fast terminal file manager
+brew "yazi"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Terminal-based AI coding assistant
