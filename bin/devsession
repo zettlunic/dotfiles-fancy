@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Creates or attaches to a default tmux development session.
+# Windows: ai, yazi, git, sys
+#
+# Usage:
+#   devsession [DIRECTORY]
+
+SESSION_NAME="${DEVSESSION_NAME:-dev}"
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  devsession [DIRECTORY]
+
+Behavior:
+  - Creates/attaches tmux session "dev" (or $DEVSESSION_NAME)
+  - Uses git repo root as working directory when possible
+  - Falls back to DIRECTORY or current directory when not in a repo
+USAGE
+}
+
+resolve_dir() {
+  local input_dir="$1"
+
+  if [ -f "$input_dir" ]; then
+    input_dir="$(dirname "$input_dir")"
+  fi
+
+  if [ ! -d "$input_dir" ]; then
+    printf 'Error: directory does not exist: %s\n' "$input_dir" >&2
+    exit 1
+  fi
+
+  (
+    cd "$input_dir"
+    pwd -P
+  )
+}
+
+resolve_workdir() {
+  local base_dir="$1"
+  local repo_root
+
+  if command -v git >/dev/null 2>&1 && repo_root="$(git -C "$base_dir" rev-parse --show-toplevel 2>/dev/null)"; then
+    printf '%s\n' "$repo_root"
+    return
+  fi
+
+  printf '%s\n' "$base_dir"
+}
+
+pick_ai_command() {
+  if command -v claude >/dev/null 2>&1; then
+    printf '%s\n' "claude"
+    return
+  fi
+  if command -v codex >/dev/null 2>&1; then
+    printf '%s\n' "codex"
+    return
+  fi
+  if command -v copilot >/dev/null 2>&1; then
+    printf '%s\n' "copilot"
+    return
+  fi
+  if command -v gh >/dev/null 2>&1 && gh help copilot >/dev/null 2>&1; then
+    printf '%s\n' "gh copilot"
+    return
+  fi
+  if [ -n "${AI_CMD:-}" ]; then
+    printf '%s\n' "$AI_CMD"
+    return
+  fi
+
+  printf '%s\n' "bash"
+}
+
+attach_session() {
+  if [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "$SESSION_NAME"
+  else
+    tmux attach-session -t "$SESSION_NAME"
+  fi
+}
+
+main() {
+  local input_dir
+  local start_dir
+  local work_dir
+  local ai_cmd
+
+  if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    usage
+    exit 0
+  fi
+
+  if [ "$#" -gt 1 ]; then
+    usage >&2
+    exit 1
+  fi
+
+  if ! command -v tmux >/dev/null 2>&1; then
+    printf 'Error: tmux is required but not installed.\n' >&2
+    exit 1
+  fi
+
+  input_dir="${1:-$PWD}"
+  start_dir="$(resolve_dir "$input_dir")"
+  work_dir="$(resolve_workdir "$start_dir")"
+
+  if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
+    tmux select-window -t "${SESSION_NAME}:ai" 2>/dev/null || true
+    attach_session
+    return
+  fi
+
+  ai_cmd="$(pick_ai_command)"
+
+  tmux new-session -d -s "$SESSION_NAME" -n "ai" -c "$work_dir"
+  tmux new-window -t "${SESSION_NAME}:" -n "yazi" -c "$work_dir"
+  tmux new-window -t "${SESSION_NAME}:" -n "git" -c "$work_dir"
+  tmux new-window -t "${SESSION_NAME}:" -n "sys" -c "$work_dir"
+
+  tmux send-keys -t "${SESSION_NAME}:ai" "$ai_cmd" C-m
+  tmux send-keys -t "${SESSION_NAME}:yazi" "yazi" C-m
+  tmux send-keys -t "${SESSION_NAME}:git" "lazygit" C-m
+  tmux send-keys -t "${SESSION_NAME}:sys" "btop" C-m
+
+  tmux select-window -t "${SESSION_NAME}:ai" 2>/dev/null || true
+  attach_session
+}
+
+main "$@"

@@ -286,6 +286,8 @@ symlink "$DOTFILES_DIR/ghostty/config"          "$HOME/.config/ghostty/config"
 symlink "$DOTFILES_DIR/starship/starship.toml"  "$HOME/.config/starship.toml"
 symlink "$DOTFILES_DIR/git/.gitconfig"          "$HOME/.gitconfig"
 symlink "$DOTFILES_DIR/git/.gitignore_global"   "$HOME/.gitignore_global"
+symlink "$DOTFILES_DIR/tmux/.tmux.conf"         "$HOME/.tmux.conf"
+symlink "$DOTFILES_DIR/bin/devsession"          "$HOME/.local/bin/devsession"
 
 if $DRY_RUN; then
   dry "Would write profile marker to $DOTFILES_PROFILE_MARKER"

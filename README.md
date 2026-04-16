@@ -36,7 +36,7 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 2. Installs packages from shared `Brewfile`
 3. Installs packages from `profiles/<profile>/Brewfile`
 4. Installs Oh My Zsh + plugins
-5. Symlinks shared configs and profile shell config
+5. Symlinks shared configs, profile shell config, tmux config, and `devsession`
 6. Creates `~/.gitconfig.profile` if missing
 7. Creates `~/.zshrc.local` if missing
 8. Imports existing zsh history into atuin
@@ -56,11 +56,24 @@ This repository is structured to be publishable publicly:
 
 `starship/starship.toml` is set to the official Starship `gruvbox-rainbow` preset.
 
+## Tmux Dev Session
+
+`devsession [DIR]` creates (or attaches to) a default tmux development session.
+
+- Session name: `dev` (override with `DEVSESSION_NAME`)
+- Window order: `ai`, `yazi`, `git`, `sys`
+- Window commands: AI launcher auto-detect, `yazi`, `lazygit`, `btop`
+- Working directory: git repo root for `DIR`/current path when available, otherwise the provided/current directory
+- If session exists: attaches only (does not recreate windows)
+
+From inside tmux, run `prefix + D` to launch/attach via the keybinding in `.tmux.conf`.
+
 ## File Layout
 
 ```text
 ├── install.sh
 ├── Brewfile
+├── bin/devsession
 ├── profiles/
 │   ├── personal/
 │   │   ├── Brewfile
@@ -68,6 +81,7 @@ This repository is structured to be publishable publicly:
 │   └── work/
 │       ├── Brewfile
 │       └── zsh/.zshrc.profile
+├── tmux/.tmux.conf
 ├── zsh/.zshrc
 ├── ghostty/config
 ├── starship/starship.toml
