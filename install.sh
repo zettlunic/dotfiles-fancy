@@ -278,7 +278,22 @@ for i in "${!plugin_names[@]}"; do
   fi
 done
 
-# ─── 5. Symlinks ─────────────────────────────────────────────
+# ─── 5. TPM (Tmux Plugin Manager) ────────────────────────────
+info "Checking TPM..."
+TPM_DIR="$HOME/.tmux/plugins/tpm"
+if [ ! -d "$TPM_DIR" ]; then
+  if $DRY_RUN; then
+    dry "Would clone TPM into $TPM_DIR"
+  else
+    info "Cloning TPM..."
+    git clone --depth=1 https://github.com/tmux-plugins/tpm "$TPM_DIR"
+    ok "TPM installed"
+  fi
+else
+  ok "TPM already installed"
+fi
+
+# ─── 6. Symlinks ─────────────────────────────────────────────
 info "Creating symlinks..."
 symlink "$DOTFILES_DIR/zsh/.zshrc"              "$HOME/.zshrc"
 symlink "$PROFILE_ZSHRC"                        "$HOME/.zshrc.profile"
@@ -287,6 +302,8 @@ symlink "$DOTFILES_DIR/starship/starship.toml"  "$HOME/.config/starship.toml"
 symlink "$DOTFILES_DIR/git/.gitconfig"          "$HOME/.gitconfig"
 symlink "$DOTFILES_DIR/git/.gitignore_global"   "$HOME/.gitignore_global"
 symlink "$DOTFILES_DIR/tmux/.tmux.conf"         "$HOME/.tmux.conf"
+symlink "$DOTFILES_DIR/tmux/powerline/themes/gruvbox.sh" \
+        "$HOME/.config/tmux-powerline/themes/gruvbox.sh"
 symlink "$DOTFILES_DIR/bin/devsession"          "$HOME/.local/bin/devsession"
 
 if $DRY_RUN; then
@@ -297,10 +314,21 @@ else
   ok "Wrote profile marker to $DOTFILES_PROFILE_MARKER"
 fi
 
-# ─── 6. Git profile file ─────────────────────────────────────
+# ─── 7. Tmux plugin install (TPM bootstrap) ──────────────────
+info "Installing tmux plugins..."
+if $DRY_RUN; then
+  dry "Would run TPM install_plugins"
+elif [ -x "$TPM_DIR/bin/install_plugins" ]; then
+  "$TPM_DIR/bin/install_plugins" >/dev/null 2>&1 || warn "TPM install_plugins exited non-zero (run tmux + prefix+I manually if needed)"
+  ok "Tmux plugins installed"
+else
+  warn "TPM not available — skipping plugin install"
+fi
+
+# ─── 8. Git profile file ─────────────────────────────────────
 ensure_git_profile
 
-# ─── 7. Local secrets file ───────────────────────────────────
+# ─── 9. Local secrets file ───────────────────────────────────
 if [ ! -f "$HOME/.zshrc.local" ]; then
   if $DRY_RUN; then
     dry "Would create ~/.zshrc.local with secret placeholders"
@@ -327,7 +355,7 @@ else
   ok "~/.zshrc.local already exists"
 fi
 
-# ─── 8. Atuin history import ─────────────────────────────────
+# ─── 10. Atuin history import ────────────────────────────────
 info "Checking atuin history..."
 if command -v atuin &>/dev/null; then
   if ATUIN_COUNT=$(atuin history list --cmd-only 2>/dev/null | wc -l | awk '{print $1+0}') && [ "${ATUIN_COUNT:-0}" -gt 10 ]; then

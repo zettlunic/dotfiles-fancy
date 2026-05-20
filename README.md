@@ -68,6 +68,50 @@ This repository is structured to be publishable publicly:
 
 From inside tmux, run `prefix + D` to launch/attach via the keybinding in `.tmux.conf`.
 
+## Tmux Status Bar
+
+The status bar is driven by **erikw/tmux-powerline** with a custom **Gruvbox** theme overlay in `tmux/powerline/themes/gruvbox.sh` (symlinked into `~/.config/tmux-powerline/themes/`). Pairs with the starship `gruvbox-rainbow` preset.
+
+Segments:
+
+- **Left**: tmux session info, hostname, LAN IP, WAN IP, vcs branch
+- **Window list (centre)**: manual names only (`prefix + ,` to rename — names persist)
+- **Right**: pwd, load, battery, weather, day + ISO date + time
+
+Plugins (managed by **TPM**, installed by `install.sh`):
+
+- `tmux-plugins/tmux-sensible` — sane defaults
+- `erikw/tmux-powerline` — segmented status bar
+
+### Switching themes
+
+The theme name is set in `tmux/.tmux.conf`:
+
+```
+set-environment -g TMUX_POWERLINE_THEME "gruvbox"
+```
+
+Built-in alternatives: `default` (green/orange), `bubble` (Catppuccin Macchiato pills), `base16` (inherits terminal palette). Theme overlays in `~/.config/tmux-powerline/themes/<name>.sh` take precedence over built-ins.
+
+### Customising segments
+
+Edit `tmux/powerline/themes/gruvbox.sh` — segment lines follow `"<segment_name> <fg> <bg> [extra]"`. The full segment catalogue lives in `~/.tmux/plugins/tmux-powerline/segments/`.
+
+### Weather location
+
+The weather segment uses Yahoo / OpenWeatherMap / wttr.in depending on the plugin's built-in fallback. If it shows nothing behind a corporate proxy, edit the regenerated `config.sh` and set `TMUX_POWERLINE_SEG_WEATHER_LOCATION` to a city name or lat/lon.
+
+### Tmux key shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `prefix + c` | New window in current pane's path |
+| `prefix + "` / `prefix + %` | Split horizontal / vertical in current path |
+| `prefix + ,` | Rename current window (persists — auto-rename is off) |
+| `prefix + D` | Launch / attach `devsession` for current path |
+| `prefix + r` | Reload `~/.tmux.conf` |
+| `prefix + [` then `v` / `y` | Begin selection / yank to macOS clipboard (vi-mode) |
+
 ## File Layout
 
 ```text
