@@ -13,6 +13,8 @@ brew "mcp-atlassian"
 brew "mise"
 # Development kit for the Java programming language
 brew "openjdk@21"
+# Android device tools: adb and fastboot
+brew "android-platform-tools"
 # Command-line utility to interact with Sentry
 brew "sentry-cli"
 # Launcher to analyze a project with SonarQube
@@ -21,3 +23,5 @@ brew "sonar-scanner"
 brew "atlassian/acli/acli"
 # Create, maintain, and interact with Xcode projects at scale
 cask "tuist"
+# JetBrains IDE manager; use it to install Android Studio
+cask "jetbrains-toolbox"

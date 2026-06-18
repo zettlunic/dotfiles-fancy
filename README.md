@@ -36,15 +36,18 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 2. Installs packages from shared `Brewfile`
 3. Installs packages from `profiles/<profile>/Brewfile`
 4. Installs the USGerman keyboard layout into `/Library/Keyboard Layouts`
-5. Installs Oh My Zsh + plugins
-6. Symlinks shared configs, profile shell config, tmux config, and `devsession`
-7. Creates `~/.gitconfig.profile` if missing
-8. Creates `~/.zshrc.local` if missing
-9. Imports existing zsh history into atuin
+5. Prepares the Android dev environment for the `work` profile
+6. Installs Oh My Zsh + plugins
+7. Symlinks shared configs, profile shell config, tmux config, and `devsession`
+8. Creates `~/.gitconfig.profile` if missing
+9. Creates `~/.zshrc.local` if missing
+10. Imports existing zsh history into atuin
 
 The script is idempotent and safe to re-run.
 
 After the first keyboard layout install, add **U.S. With Umlauts via Option Key** in System Settings > Keyboard > Input Sources, then log out and back in once.
+
+For the `work` profile, Android Studio is installed through **JetBrains Toolbox**. The installer adds Toolbox, `adb`/`fastboot`, creates `~/Library/Android/sdk`, and exports `ANDROID_HOME` plus SDK tool paths from `profiles/work/zsh/.zshrc.profile`. Open Android Studio once from Toolbox to finish SDK platform/build-tools setup.
 
 ## Public-Safe Defaults
 

@@ -105,6 +105,8 @@ DOTFILES_PROFILE_MARKER="$HOME/.config/dotfiles/profile"
 USGERMAN_KEYBOARD_LAYOUT_URL="https://hci.rwth-aachen.de/get-attachment/2764?fallback=/files/migrated/files/USGerman-Keyboard-Layout-0.98-Retina.zip&filename=USGerman%20Keyboard%20Layout%200.98%20Retina.zip"
 USGERMAN_KEYBOARD_LAYOUTS_DIR="/Library/Keyboard Layouts"
 USGERMAN_KEYBOARD_LAYOUT_DEST="$USGERMAN_KEYBOARD_LAYOUTS_DIR/Roman.bundle"
+ANDROID_SDK_DIR="$HOME/Library/Android/sdk"
+JETBRAINS_TOOLBOX_APP="/Applications/JetBrains Toolbox.app"
 
 [[ -f "$PROFILE_BREWFILE" ]] || {
   echo "Error: missing profile Brewfile at $PROFILE_BREWFILE"
@@ -257,6 +259,43 @@ install_usgerman_keyboard_layout() {
   warn "Log out and back in, then add 'U.S. With Umlauts via Option Key' in System Settings > Keyboard > Input Sources."
 }
 
+ensure_android_dev_environment() {
+  if [[ "$PROFILE" != "work" ]]; then
+    return
+  fi
+
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    warn "Skipping Android dev environment checks because this is not macOS."
+    return
+  fi
+
+  if $DRY_RUN; then
+    dry "Would create Android SDK directory at $ANDROID_SDK_DIR"
+    return
+  fi
+
+  mkdir -p "$ANDROID_SDK_DIR"
+  ok "Android SDK directory ready at $ANDROID_SDK_DIR"
+
+  if command -v adb &>/dev/null && command -v fastboot &>/dev/null; then
+    ok "Android platform tools available"
+  else
+    warn "Android platform tools are not available in this shell yet; open a new terminal after brew bundle finishes."
+  fi
+
+  if [ -d "$JETBRAINS_TOOLBOX_APP" ]; then
+    ok "JetBrains Toolbox installed"
+  else
+    warn "JetBrains Toolbox is not installed yet; rerun brew bundle or install it before installing Android Studio."
+  fi
+
+  if [ -d "$ANDROID_SDK_DIR/platforms" ] && [ -d "$ANDROID_SDK_DIR/build-tools" ]; then
+    ok "Android SDK platforms/build-tools detected"
+  else
+    warn "Open Android Studio from JetBrains Toolbox once to finish SDK platform and build-tools setup."
+  fi
+}
+
 $DRY_RUN && echo "" && warn "DRY RUN — no changes will be made" && echo ""
 info "Selected profile: $PROFILE"
 if [ -f "$DOTFILES_PROFILE_MARKER" ]; then
@@ -299,7 +338,13 @@ fi
 info "Checking USGerman keyboard layout..."
 install_usgerman_keyboard_layout
 
-# ─── 4. Oh My Zsh ────────────────────────────────────────────
+# ─── 4. Android dev environment ───────────────────────────────
+if [[ "$PROFILE" == "work" ]]; then
+  info "Checking Android dev environment..."
+  ensure_android_dev_environment
+fi
+
+# ─── 5. Oh My Zsh ────────────────────────────────────────────
 info "Checking Oh My Zsh..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
   if $DRY_RUN; then
@@ -312,7 +357,7 @@ else
   ok "Oh My Zsh already installed"
 fi
 
-# ─── 5. Oh My Zsh Plugins ────────────────────────────────────
+# ─── 6. Oh My Zsh Plugins ────────────────────────────────────
 ZSH_CUSTOM="${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}"
 
 plugin_names=("zsh-autosuggestions" "zsh-syntax-highlighting" "fzf-tab")
@@ -339,7 +384,7 @@ for i in "${!plugin_names[@]}"; do
   fi
 done
 
-# ─── 6. TPM (Tmux Plugin Manager) ────────────────────────────
+# ─── 7. TPM (Tmux Plugin Manager) ────────────────────────────
 info "Checking TPM..."
 TPM_DIR="$HOME/.tmux/plugins/tpm"
 if [ ! -d "$TPM_DIR" ]; then
@@ -354,7 +399,7 @@ else
   ok "TPM already installed"
 fi
 
-# ─── 7. Symlinks ─────────────────────────────────────────────
+# ─── 8. Symlinks ─────────────────────────────────────────────
 info "Creating symlinks..."
 symlink "$DOTFILES_DIR/zsh/.zshrc"              "$HOME/.zshrc"
 symlink "$PROFILE_ZSHRC"                        "$HOME/.zshrc.profile"
@@ -375,7 +420,7 @@ else
   ok "Wrote profile marker to $DOTFILES_PROFILE_MARKER"
 fi
 
-# ─── 8. Tmux plugin install (TPM bootstrap) ──────────────────
+# ─── 9. Tmux plugin install (TPM bootstrap) ──────────────────
 info "Installing tmux plugins..."
 if $DRY_RUN; then
   dry "Would run TPM install_plugins"
@@ -386,10 +431,10 @@ else
   warn "TPM not available — skipping plugin install"
 fi
 
-# ─── 9. Git profile file ─────────────────────────────────────
+# ─── 10. Git profile file ────────────────────────────────────
 ensure_git_profile
 
-# ─── 10. Local secrets file ──────────────────────────────────
+# ─── 11. Local secrets file ──────────────────────────────────
 if [ ! -f "$HOME/.zshrc.local" ]; then
   if $DRY_RUN; then
     dry "Would create ~/.zshrc.local with secret placeholders"
@@ -416,7 +461,7 @@ else
   ok "~/.zshrc.local already exists"
 fi
 
-# ─── 11. Atuin history import ────────────────────────────────
+# ─── 12. Atuin history import ────────────────────────────────
 info "Checking atuin history..."
 if command -v atuin &>/dev/null; then
   if ATUIN_COUNT=$(atuin history list --cmd-only 2>/dev/null | wc -l | awk '{print $1+0}') && [ "${ATUIN_COUNT:-0}" -gt 10 ]; then
@@ -441,4 +486,7 @@ echo "  • Confirm ~/.gitconfig.profile has correct identity"
 echo "  • Add secrets to ~/.zshrc.local"
 echo "  • Run: atuin login (optional — sync history across machines)"
 echo "  • Select 'U.S. With Umlauts via Option Key' in System Settings > Keyboard > Input Sources, then log out and back in"
+if [[ "$PROFILE" == "work" ]]; then
+  echo "  • Install/open Android Studio from JetBrains Toolbox and finish SDK setup"
+fi
 echo "  • Set Ghostty as default terminal in System Settings"
