@@ -102,6 +102,9 @@ PROFILE_BREWFILE="$PROFILE_DIR/Brewfile"
 PROFILE_ZSHRC="$PROFILE_DIR/zsh/.zshrc.profile"
 GIT_PROFILE_FILE="$HOME/.gitconfig.profile"
 DOTFILES_PROFILE_MARKER="$HOME/.config/dotfiles/profile"
+USGERMAN_KEYBOARD_LAYOUT_URL="https://hci.rwth-aachen.de/get-attachment/2764?fallback=/files/migrated/files/USGerman-Keyboard-Layout-0.98-Retina.zip&filename=USGerman%20Keyboard%20Layout%200.98%20Retina.zip"
+USGERMAN_KEYBOARD_LAYOUTS_DIR="/Library/Keyboard Layouts"
+USGERMAN_KEYBOARD_LAYOUT_DEST="$USGERMAN_KEYBOARD_LAYOUTS_DIR/Roman.bundle"
 
 [[ -f "$PROFILE_BREWFILE" ]] || {
   echo "Error: missing profile Brewfile at $PROFILE_BREWFILE"
@@ -200,6 +203,60 @@ ensure_git_profile() {
   fi
 }
 
+install_usgerman_keyboard_layout() {
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    warn "Skipping USGerman keyboard layout because this is not macOS."
+    return
+  fi
+
+  if [ -f "$USGERMAN_KEYBOARD_LAYOUT_DEST/Contents/Resources/USGerman.keylayout" ]; then
+    ok "USGerman keyboard layout already installed"
+    return
+  fi
+
+  if [ -e "$USGERMAN_KEYBOARD_LAYOUT_DEST" ]; then
+    warn "$USGERMAN_KEYBOARD_LAYOUT_DEST exists but does not look like USGerman; skipping to avoid overwriting it."
+    return
+  fi
+
+  if $DRY_RUN; then
+    dry "Would download USGerman keyboard layout and install Roman.bundle into $USGERMAN_KEYBOARD_LAYOUTS_DIR"
+    return
+  fi
+
+  local tmp_dir zip_file unzip_dir bundle_src
+  tmp_dir="$(mktemp -d)"
+  zip_file="$tmp_dir/usgerman-keyboard-layout.zip"
+  unzip_dir="$tmp_dir/unzip"
+
+  if ! (
+    set -euo pipefail
+    mkdir -p "$unzip_dir"
+    curl -fL --retry 3 --output "$zip_file" "$USGERMAN_KEYBOARD_LAYOUT_URL"
+    unzip -q "$zip_file" -d "$unzip_dir"
+    bundle_src="$(find "$unzip_dir" -path "*/__MACOSX/*" -prune -o -type d -name "Roman.bundle" -print -quit)"
+    if [[ -z "$bundle_src" ]]; then
+      echo "Error: downloaded USGerman archive did not contain Roman.bundle"
+      exit 1
+    fi
+
+    if [ "$(id -u)" -eq 0 ]; then
+      mkdir -p "$USGERMAN_KEYBOARD_LAYOUTS_DIR"
+      ditto "$bundle_src" "$USGERMAN_KEYBOARD_LAYOUT_DEST"
+    else
+      sudo mkdir -p "$USGERMAN_KEYBOARD_LAYOUTS_DIR"
+      sudo ditto "$bundle_src" "$USGERMAN_KEYBOARD_LAYOUT_DEST"
+    fi
+  ); then
+    rm -rf "$tmp_dir"
+    exit 1
+  fi
+
+  rm -rf "$tmp_dir"
+  ok "Installed USGerman keyboard layout"
+  warn "Log out and back in, then add 'U.S. With Umlauts via Option Key' in System Settings > Keyboard > Input Sources."
+}
+
 $DRY_RUN && echo "" && warn "DRY RUN — no changes will be made" && echo ""
 info "Selected profile: $PROFILE"
 if [ -f "$DOTFILES_PROFILE_MARKER" ]; then
@@ -238,7 +295,11 @@ else
   ok "Homebrew packages installed"
 fi
 
-# ─── 3. Oh My Zsh ────────────────────────────────────────────
+# ─── 3. USGerman keyboard layout ──────────────────────────────
+info "Checking USGerman keyboard layout..."
+install_usgerman_keyboard_layout
+
+# ─── 4. Oh My Zsh ────────────────────────────────────────────
 info "Checking Oh My Zsh..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
   if $DRY_RUN; then
@@ -251,7 +312,7 @@ else
   ok "Oh My Zsh already installed"
 fi
 
-# ─── 4. Oh My Zsh Plugins ────────────────────────────────────
+# ─── 5. Oh My Zsh Plugins ────────────────────────────────────
 ZSH_CUSTOM="${ZSH_CUSTOM:-${HOME}/.oh-my-zsh/custom}"
 
 plugin_names=("zsh-autosuggestions" "zsh-syntax-highlighting" "fzf-tab")
@@ -278,7 +339,7 @@ for i in "${!plugin_names[@]}"; do
   fi
 done
 
-# ─── 5. TPM (Tmux Plugin Manager) ────────────────────────────
+# ─── 6. TPM (Tmux Plugin Manager) ────────────────────────────
 info "Checking TPM..."
 TPM_DIR="$HOME/.tmux/plugins/tpm"
 if [ ! -d "$TPM_DIR" ]; then
@@ -293,7 +354,7 @@ else
   ok "TPM already installed"
 fi
 
-# ─── 6. Symlinks ─────────────────────────────────────────────
+# ─── 7. Symlinks ─────────────────────────────────────────────
 info "Creating symlinks..."
 symlink "$DOTFILES_DIR/zsh/.zshrc"              "$HOME/.zshrc"
 symlink "$PROFILE_ZSHRC"                        "$HOME/.zshrc.profile"
@@ -314,7 +375,7 @@ else
   ok "Wrote profile marker to $DOTFILES_PROFILE_MARKER"
 fi
 
-# ─── 7. Tmux plugin install (TPM bootstrap) ──────────────────
+# ─── 8. Tmux plugin install (TPM bootstrap) ──────────────────
 info "Installing tmux plugins..."
 if $DRY_RUN; then
   dry "Would run TPM install_plugins"
@@ -325,10 +386,10 @@ else
   warn "TPM not available — skipping plugin install"
 fi
 
-# ─── 8. Git profile file ─────────────────────────────────────
+# ─── 9. Git profile file ─────────────────────────────────────
 ensure_git_profile
 
-# ─── 9. Local secrets file ───────────────────────────────────
+# ─── 10. Local secrets file ──────────────────────────────────
 if [ ! -f "$HOME/.zshrc.local" ]; then
   if $DRY_RUN; then
     dry "Would create ~/.zshrc.local with secret placeholders"
@@ -355,7 +416,7 @@ else
   ok "~/.zshrc.local already exists"
 fi
 
-# ─── 10. Atuin history import ────────────────────────────────
+# ─── 11. Atuin history import ────────────────────────────────
 info "Checking atuin history..."
 if command -v atuin &>/dev/null; then
   if ATUIN_COUNT=$(atuin history list --cmd-only 2>/dev/null | wc -l | awk '{print $1+0}') && [ "${ATUIN_COUNT:-0}" -gt 10 ]; then
@@ -379,4 +440,5 @@ info "Next steps:"
 echo "  • Confirm ~/.gitconfig.profile has correct identity"
 echo "  • Add secrets to ~/.zshrc.local"
 echo "  • Run: atuin login (optional — sync history across machines)"
+echo "  • Select 'U.S. With Umlauts via Option Key' in System Settings > Keyboard > Input Sources, then log out and back in"
 echo "  • Set Ghostty as default terminal in System Settings"

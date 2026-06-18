@@ -35,13 +35,16 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 1. Installs Homebrew (if missing)
 2. Installs packages from shared `Brewfile`
 3. Installs packages from `profiles/<profile>/Brewfile`
-4. Installs Oh My Zsh + plugins
-5. Symlinks shared configs, profile shell config, tmux config, and `devsession`
-6. Creates `~/.gitconfig.profile` if missing
-7. Creates `~/.zshrc.local` if missing
-8. Imports existing zsh history into atuin
+4. Installs the USGerman keyboard layout into `/Library/Keyboard Layouts`
+5. Installs Oh My Zsh + plugins
+6. Symlinks shared configs, profile shell config, tmux config, and `devsession`
+7. Creates `~/.gitconfig.profile` if missing
+8. Creates `~/.zshrc.local` if missing
+9. Imports existing zsh history into atuin
 
 The script is idempotent and safe to re-run.
+
+After the first keyboard layout install, add **U.S. With Umlauts via Option Key** in System Settings > Keyboard > Input Sources, then log out and back in once.
 
 ## Public-Safe Defaults
 
