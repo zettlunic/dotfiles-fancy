@@ -321,6 +321,24 @@ else
   fi
 fi
 
+# ─── 1b. Proxy CA bundle (work profile) ──────────────────────
+# The corporate proxy does TLS interception, so `brew bundle` — which shells out
+# to `code --install-extension` — needs Node to trust the proxy root CAs, or the
+# extension installs fail with "self signed certificate in certificate chain".
+# Build the bundle from the System keychain and export it before brew bundle runs.
+if [[ "$PROFILE" == "work" ]]; then
+  info "Exporting proxy CA bundle for Node..."
+  PROXY_CA_BUNDLE="$HOME/.config/certs/proxy-ca.pem"
+  if $DRY_RUN; then
+    dry "Would run: $DOTFILES_DIR/bin/export-proxy-ca"
+  elif "$DOTFILES_DIR/bin/export-proxy-ca"; then
+    export NODE_EXTRA_CA_CERTS="$PROXY_CA_BUNDLE"
+    ok "Node will trust proxy CAs via NODE_EXTRA_CA_CERTS"
+  else
+    warn "Could not export proxy CAs from the keychain; brew bundle extension installs may fail with self-signed certificate errors."
+  fi
+fi
+
 # ─── 2. Brew Bundle ───────────────────────────────────────────
 info "Installing Homebrew packages..."
 if ! command -v brew &>/dev/null; then

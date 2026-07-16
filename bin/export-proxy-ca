@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Exports the corporate proxy root CA(s) from the macOS System keychain into a
+# PEM bundle that NODE_EXTRA_CA_CERTS (and optionally SSL_CERT_FILE) point at.
+#
+# Run this after the proxy CAs are installed in the keychain, and again if they
+# are rotated. The work profile's .zshrc.profile wires the bundle into Node.
+#
+# Usage:
+#   export-proxy-ca
+
+OUT="${PROXY_CA_BUNDLE:-$HOME/.config/certs/proxy-ca.pem}"
+KEYCHAIN="/Library/Keychains/System.keychain"
+
+# Root CA labels to export. Add new ones here if the proxy roots change.
+CA_NAMES=(
+  "Proxy Root Certification Authority"
+  "EGB SHA2 Primary Proxy Root"
+)
+
+mkdir -p "$(dirname "$OUT")"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+found=0
+for name in "${CA_NAMES[@]}"; do
+  if pem="$(security find-certificate -a -c "$name" -p "$KEYCHAIN" 2>/dev/null)" \
+     && [ -n "$pem" ]; then
+    printf '# %s\n%s\n' "$name" "$pem" >> "$tmp"
+    found=$((found + 1))
+  else
+    echo "warning: '$name' not found in $KEYCHAIN" >&2
+  fi
+done
+
+if [ "$found" -eq 0 ]; then
+  echo "error: no proxy CAs found in $KEYCHAIN" >&2
+  exit 1
+fi
+
+mv "$tmp" "$OUT"
+trap - EXIT
+echo "Wrote $found certificate(s) to $OUT"
