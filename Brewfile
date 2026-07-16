@@ -59,6 +59,6 @@ cask "stats"
 cask "visual-studio-code"
 # Install and switch between multiple versions of Xcode
 cask "xcodes-app"
-vscode "github.copilot-chat"
+# github.copilot-chat ships built-in with recent VS Code, so it is not managed here.
 vscode "llvm-vs-code-extensions.lldb-dap"
 vscode "swiftlang.swift-vscode"

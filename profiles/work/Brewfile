@@ -14,7 +14,7 @@ brew "mise"
 # Development kit for the Java programming language
 brew "openjdk@21"
 # Android device tools: adb and fastboot
-brew "android-platform-tools"
+cask "android-platform-tools"
 # Command-line utility to interact with Sentry
 brew "sentry-cli"
 # Launcher to analyze a project with SonarQube

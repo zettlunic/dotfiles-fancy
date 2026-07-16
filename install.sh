@@ -337,6 +337,21 @@ if [[ "$PROFILE" == "work" ]]; then
   else
     warn "Could not export proxy CAs from the keychain; brew bundle extension installs may fail with self-signed certificate errors."
   fi
+
+  # The work Brewfile installs from the third-party atlassian/acli tap, which
+  # modern Homebrew refuses to load until it is explicitly trusted. Trust it
+  # up front so brew bundle does not abort on "untrusted tap".
+  if $DRY_RUN; then
+    dry "Would run: brew tap atlassian/acli && brew trust atlassian/acli"
+  elif command -v brew &>/dev/null; then
+    info "Trusting atlassian/acli tap..."
+    brew tap atlassian/acli >/dev/null 2>&1 || true
+    if brew trust atlassian/acli >/dev/null 2>&1; then
+      ok "Trusted atlassian/acli tap"
+    else
+      warn "Could not trust atlassian/acli tap; the acli formula may fail to install."
+    fi
+  fi
 fi
 
 # ─── 2. Brew Bundle ───────────────────────────────────────────
