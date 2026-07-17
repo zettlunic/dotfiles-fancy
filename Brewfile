@@ -45,16 +45,26 @@ brew "zoxide"
 cask "claude-code"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
+# OpenAI's coding agent as a desktop app
+cask "codex-app"
 # Brings the power of Copilot coding agent directly to your terminal
 cask "copilot-cli"
+# Web browser
+cask "firefox"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Xcode extension for GitHub Copilot
 cask "github-copilot-for-xcode"
+# Knowledge base that works on top of local Markdown files
+cask "obsidian"
 # Control your tools with a few keystrokes
 cask "raycast"
+# Team communication and collaboration software
+cask "slack"
 # System monitor for the menu bar
 cask "stats"
+# Git client focusing on power and productivity
+cask "tower"
 # Open-source code editor
 cask "visual-studio-code"
 # Install and switch between multiple versions of Xcode
