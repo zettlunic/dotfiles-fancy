@@ -37,11 +37,12 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 3. Installs packages from `profiles/<profile>/Brewfile`
 4. Installs the USGerman keyboard layout into `/Library/Keyboard Layouts`
 5. Prepares the Android dev environment for the `work` profile
-6. Installs Oh My Zsh + plugins
-7. Symlinks shared configs, profile shell config, tmux config, and `devsession`
-8. Creates `~/.gitconfig.profile` if missing
-9. Creates `~/.zshrc.local` if missing
-10. Imports existing zsh history into atuin
+6. Restores the Stats app configuration from `stats/eu.exelban.Stats.plist`
+7. Installs Oh My Zsh + plugins
+8. Symlinks shared configs, profile shell config, tmux config, and `devsession`
+9. Creates `~/.gitconfig.profile` if missing
+10. Creates `~/.zshrc.local` if missing
+11. Imports existing zsh history into atuin
 
 The script is idempotent and safe to re-run.
 

@@ -107,6 +107,7 @@ USGERMAN_KEYBOARD_LAYOUTS_DIR="/Library/Keyboard Layouts"
 USGERMAN_KEYBOARD_LAYOUT_DEST="$USGERMAN_KEYBOARD_LAYOUTS_DIR/Roman.bundle"
 ANDROID_SDK_DIR="$HOME/Library/Android/sdk"
 JETBRAINS_TOOLBOX_APP="/Applications/JetBrains Toolbox.app"
+STATS_PLIST="$DOTFILES_DIR/stats/eu.exelban.Stats.plist"
 
 [[ -f "$PROFILE_BREWFILE" ]] || {
   echo "Error: missing profile Brewfile at $PROFILE_BREWFILE"
@@ -296,6 +297,51 @@ ensure_android_dev_environment() {
   fi
 }
 
+configure_stats_app() {
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    warn "Skipping Stats config because this is not macOS."
+    return
+  fi
+
+  if [ ! -f "$STATS_PLIST" ]; then
+    warn "Missing Stats preferences at $STATS_PLIST; skipping."
+    return
+  fi
+
+  # Restore the full Stats configuration (enabled modules, widgets, colors,
+  # menu-bar layout) from the checked-in plist. This also carries the network
+  # module's "process based" reader: the default "interface based" reader takes
+  # download throughput from the physical interface's inbound byte counter
+  # (ifi_ibytes), which a network filter extension (Microsoft Defender / Trellix
+  # on the corporate build) never increments — so Stats shows a constant 0 for
+  # download. The process-based reader uses per-process accounting and works.
+  if $DRY_RUN; then
+    dry "Would import Stats preferences from $STATS_PLIST (restarting Stats if running)"
+    return
+  fi
+
+  # Stats persists its in-memory prefs on quit, which would clobber the import.
+  # Quit it first (if running), import, then relaunch.
+  local was_running=false
+  if pgrep -x Stats >/dev/null 2>&1; then
+    was_running=true
+    osascript -e 'quit app "Stats"' >/dev/null 2>&1 || true
+    for _ in 1 2 3 4 5; do
+      pgrep -x Stats >/dev/null 2>&1 || break
+      sleep 0.3
+    done
+    pkill -x Stats >/dev/null 2>&1 || true
+  fi
+
+  defaults import eu.exelban.Stats "$STATS_PLIST"
+  ok "Imported Stats preferences from dotfiles"
+
+  if [ -d "/Applications/Stats.app" ] && { $was_running || true; }; then
+    open -a Stats >/dev/null 2>&1 || true
+    ok "Launched Stats"
+  fi
+}
+
 $DRY_RUN && echo "" && warn "DRY RUN — no changes will be made" && echo ""
 info "Selected profile: $PROFILE"
 if [ -f "$DOTFILES_PROFILE_MARKER" ]; then
@@ -376,6 +422,10 @@ if [[ "$PROFILE" == "work" ]]; then
   info "Checking Android dev environment..."
   ensure_android_dev_environment
 fi
+
+# ─── 4b. Stats app configuration ─────────────────────────────
+info "Configuring Stats app..."
+configure_stats_app
 
 # ─── 5. Oh My Zsh ────────────────────────────────────────────
 info "Checking Oh My Zsh..."

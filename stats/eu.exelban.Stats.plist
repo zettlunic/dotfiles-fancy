@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Battery_state</key>
+	<false/>
+	<key>Bluetooth_label_position</key>
+	<integer>1</integer>
+	<key>Bluetooth_stack_position</key>
+	<integer>0</integer>
+	<key>Bluetooth_widget</key>
+	<string></string>
+	<key>CPU_barChart_position</key>
+	<integer>3</integer>
+	<key>CPU_label_position</key>
+	<integer>0</integer>
+	<key>CPU_lineChart_position</key>
+	<integer>2</integer>
+	<key>CPU_line_chart_color</key>
+	<string>utilization</string>
+	<key>CPU_mini_color</key>
+	<string>monochrome</string>
+	<key>CPU_mini_label</key>
+	<false/>
+	<key>CPU_mini_position</key>
+	<integer>1</integer>
+	<key>CPU_oneView</key>
+	<true/>
+	<key>CPU_pieChart_position</key>
+	<integer>4</integer>
+	<key>CPU_tachometer_position</key>
+	<integer>5</integer>
+	<key>CPU_widget</key>
+	<string>mini,label,line_chart</string>
+	<key>Disk_state</key>
+	<false/>
+	<key>NSStatusItem Preferred Position CPU</key>
+	<real>555.0</real>
+	<key>NSStatusItem Preferred Position Network_speed</key>
+	<real>388.0</real>
+	<key>NSStatusItem Preferred Position RAM</key>
+	<real>459.0</real>
+	<key>NSStatusItem Preferred Position Sensors</key>
+	<real>498.0</real>
+	<key>Network_connectivityMode</key>
+	<string>icmp</string>
+	<key>Network_reader</key>
+	<string>process</string>
+	<key>RAM_barChart_position</key>
+	<integer>1</integer>
+	<key>RAM_bar_chart_box</key>
+	<true/>
+	<key>RAM_bar_chart_color</key>
+	<string>system</string>
+	<key>RAM_label_position</key>
+	<integer>0</integer>
+	<key>RAM_lineChart_position</key>
+	<integer>4</integer>
+	<key>RAM_memory_position</key>
+	<integer>2</integer>
+	<key>RAM_mini_position</key>
+	<integer>3</integer>
+	<key>RAM_oneView</key>
+	<true/>
+	<key>RAM_pieChart_position</key>
+	<integer>5</integer>
+	<key>RAM_state</key>
+	<true/>
+	<key>RAM_state_position</key>
+	<integer>8</integer>
+	<key>RAM_tachometer_position</key>
+	<integer>6</integer>
+	<key>RAM_text_position</key>
+	<integer>7</integer>
+	<key>RAM_widget</key>
+	<string>bar_chart,label</string>
+	<key>Sensors_barChart_position</key>
+	<integer>3</integer>
+	<key>Sensors_label_position</key>
+	<integer>0</integer>
+	<key>Sensors_mini_position</key>
+	<integer>2</integer>
+	<key>Sensors_oneView</key>
+	<true/>
+	<key>Sensors_sensors_monospacedFont</key>
+	<false/>
+	<key>Sensors_stack_position</key>
+	<integer>1</integer>
+	<key>Sensors_state</key>
+	<true/>
+	<key>Sensors_widget</key>
+	<string>sensors,label</string>
+	<key>dockIcon</key>
+	<false/>
+	<key>sensor_Average CPU</key>
+	<true/>
+</dict>
+</plist>
