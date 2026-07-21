@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ATLASSIAN_URL="https://george-labs.atlassian.net"
+ATLASSIAN_USER_SERVICE="george-mcp-atlassian-user"
+ATLASSIAN_TOKEN_SERVICE="george-mcp-atlassian-api-token"
+MCP_ATLASSIAN_BIN="/opt/homebrew/bin/mcp-atlassian"
+
+print_missing_secret_help() {
+  cat >&2 <<EOF
+Missing macOS Keychain item: $1
+
+Store your Atlassian email and API token in the macOS login Keychain under the services
+george-mcp-atlassian-user and george-mcp-atlassian-api-token.
+EOF
+}
+
+read_keychain_secret() {
+  security find-generic-password -a "$(whoami)" -s "$1" -w 2>/dev/null
+}
+
+if [[ -z "${ATLASSIAN_USER:-}" ]]; then
+  ATLASSIAN_USER="$(read_keychain_secret "${ATLASSIAN_USER_SERVICE}")" || {
+    print_missing_secret_help "${ATLASSIAN_USER_SERVICE}"
+    exit 1
+  }
+fi
+
+if [[ -z "${ATLASSIAN_API_TOKEN:-}" ]]; then
+  ATLASSIAN_API_TOKEN="$(read_keychain_secret "${ATLASSIAN_TOKEN_SERVICE}")" || {
+    print_missing_secret_help "${ATLASSIAN_TOKEN_SERVICE}"
+    exit 1
+  }
+fi
+
+if [[ ! -x "${MCP_ATLASSIAN_BIN}" ]]; then
+  echo "mcp-atlassian is not installed at ${MCP_ATLASSIAN_BIN}." >&2
+  exit 1
+fi
+
+exec env \
+  CONFLUENCE_URL="${ATLASSIAN_URL}" \
+  CONFLUENCE_USERNAME="${ATLASSIAN_USER}" \
+  CONFLUENCE_API_TOKEN="${ATLASSIAN_API_TOKEN}" \
+  JIRA_URL="${ATLASSIAN_URL}" \
+  JIRA_USERNAME="${ATLASSIAN_USER}" \
+  JIRA_API_TOKEN="${ATLASSIAN_API_TOKEN}" \
+  "${MCP_ATLASSIAN_BIN}"

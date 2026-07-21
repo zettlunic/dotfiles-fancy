@@ -39,7 +39,7 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 5. Prepares the Android dev environment for the `work` profile
 6. Restores the Stats app configuration from `stats/eu.exelban.Stats.plist`
 7. Installs Oh My Zsh + plugins
-8. Symlinks shared configs, profile shell config, tmux config, and `devsession`
+8. Symlinks shared configs, profile shell config, tmux config, and command-line helpers
 9. Creates `~/.gitconfig.profile` if missing
 10. Creates `~/.zshrc.local` if missing
 11. Imports existing zsh history into atuin
@@ -125,6 +125,7 @@ The weather segment uses Yahoo / OpenWeatherMap / wttr.in depending on the plugi
 ├── install.sh
 ├── Brewfile
 ├── bin/devsession
+├── bin/george-atlassian-mcp
 ├── profiles/
 │   ├── personal/
 │   │   ├── Brewfile
@@ -145,6 +146,10 @@ The weather segment uses Yahoo / OpenWeatherMap / wttr.in depending on the plugi
 - `~/.zshrc.profile`: symlinked profile-specific shell settings (`personal` or `work`)
 - `~/.zshrc.local`: machine-specific secrets and local overrides
 - `~/.gitconfig.profile`: machine-specific Git identity
+- `george-atlassian-mcp`: work-profile Jira/Confluence MCP wrapper. It reads the
+  `george-mcp-atlassian-user` and `george-mcp-atlassian-api-token` entries from
+  the macOS login Keychain; its `mcp-atlassian` dependency is installed by the
+  work Brewfile.
 
 ## Key Shortcuts
 

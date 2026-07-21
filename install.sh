@@ -494,6 +494,10 @@ symlink "$DOTFILES_DIR/tmux/.tmux.conf"         "$HOME/.tmux.conf"
 symlink "$DOTFILES_DIR/tmux/powerline/themes/gruvbox.sh" \
         "$HOME/.config/tmux-powerline/themes/gruvbox.sh"
 symlink "$DOTFILES_DIR/bin/devsession"          "$HOME/.local/bin/devsession"
+if [[ "$PROFILE" == "work" ]]; then
+  symlink "$DOTFILES_DIR/bin/george-atlassian-mcp" \
+          "$HOME/.local/bin/george-atlassian-mcp"
+fi
 
 if $DRY_RUN; then
   dry "Would write profile marker to $DOTFILES_PROFILE_MARKER"
