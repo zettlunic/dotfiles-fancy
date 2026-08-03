@@ -38,11 +38,12 @@ DOTFILES_PROFILE=work DOTFILES_GIT_NAME="Your Name" DOTFILES_GIT_EMAIL="you@comp
 4. Installs the USGerman keyboard layout into `/Library/Keyboard Layouts`
 5. Prepares the Android dev environment for the `work` profile
 6. Restores the Stats app configuration from `stats/eu.exelban.Stats.plist`
-7. Installs Oh My Zsh + plugins
-8. Symlinks shared configs, profile shell config, tmux config, and command-line helpers
-9. Creates `~/.gitconfig.profile` if missing
-10. Creates `~/.zshrc.local` if missing
-11. Imports existing zsh history into atuin
+7. Restores the SteerMouse configuration from `steermouse/` (if SteerMouse is installed)
+8. Installs Oh My Zsh + plugins
+9. Symlinks shared configs, profile shell config, tmux config, and command-line helpers
+10. Creates `~/.gitconfig.profile` if missing
+11. Creates `~/.zshrc.local` if missing
+12. Imports existing zsh history into atuin
 
 The script is idempotent and safe to re-run.
 
@@ -137,6 +138,10 @@ The weather segment uses Yahoo / OpenWeatherMap / wttr.in depending on the plugi
 ├── zsh/.zshrc
 ├── ghostty/config
 ├── starship/starship.toml
+├── stats/eu.exelban.Stats.plist
+├── steermouse/
+│   ├── Device.smsetting
+│   └── jp.plentycom.app.SteerMouse.plist
 ├── git/.gitconfig
 └── git/.gitignore_global
 ```

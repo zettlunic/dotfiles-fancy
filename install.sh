@@ -108,6 +108,10 @@ USGERMAN_KEYBOARD_LAYOUT_DEST="$USGERMAN_KEYBOARD_LAYOUTS_DIR/Roman.bundle"
 ANDROID_SDK_DIR="$HOME/Library/Android/sdk"
 JETBRAINS_TOOLBOX_APP="/Applications/JetBrains Toolbox.app"
 STATS_PLIST="$DOTFILES_DIR/stats/eu.exelban.Stats.plist"
+STEERMOUSE_SETTING="$DOTFILES_DIR/steermouse/Device.smsetting"
+STEERMOUSE_PLIST="$DOTFILES_DIR/steermouse/jp.plentycom.app.SteerMouse.plist"
+STEERMOUSE_SUPPORT_DIR="$HOME/Library/Application Support/SteerMouse & CursorSense"
+STEERMOUSE_AGENT="jp.plentycom.boa.SteerMouse"
 
 [[ -f "$PROFILE_BREWFILE" ]] || {
   echo "Error: missing profile Brewfile at $PROFILE_BREWFILE"
@@ -342,6 +346,62 @@ configure_stats_app() {
   fi
 }
 
+configure_steermouse() {
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    warn "Skipping SteerMouse config because this is not macOS."
+    return
+  fi
+
+  if [ ! -d "/Applications/SteerMouse.app" ]; then
+    warn "SteerMouse.app not installed; skipping config restore."
+    return
+  fi
+
+  if [ ! -f "$STEERMOUSE_SETTING" ]; then
+    warn "Missing SteerMouse settings at $STEERMOUSE_SETTING; skipping."
+    return
+  fi
+
+  # Restore the SteerMouse button/behaviour configuration. The real settings
+  # (button assignments, cursor/scroll speed, per-device profiles) live in a
+  # CoreData store at "Device.smsetting" inside the Application Support folder,
+  # not in the preferences plist — the plist only holds window positions and
+  # the chording table layout. We restore both: the CoreData store by copying
+  # the file, and the plist via `defaults import`.
+  if $DRY_RUN; then
+    dry "Would copy $STEERMOUSE_SETTING → $STEERMOUSE_SUPPORT_DIR/Device.smsetting"
+    [ -f "$STEERMOUSE_PLIST" ] && dry "Would import SteerMouse preferences from $STEERMOUSE_PLIST"
+    dry "Would restart the SteerMouse engine ($STEERMOUSE_AGENT) to pick up the config"
+    return
+  fi
+
+  # The SteerMouse engine (the "SteerMouse Manager" login item) holds the
+  # settings in memory and rewrites the store, so stop it before restoring.
+  local agent_plist="$HOME/Library/LaunchAgents/${STEERMOUSE_AGENT}.plist"
+  local gui="gui/$(id -u)"
+  local was_loaded=false
+  if launchctl print "$gui/$STEERMOUSE_AGENT" >/dev/null 2>&1; then
+    was_loaded=true
+    launchctl bootout "$gui/$STEERMOUSE_AGENT" >/dev/null 2>&1 || true
+  fi
+  pkill -f "SteerMouse Manager" >/dev/null 2>&1 || true
+
+  mkdir -p "$STEERMOUSE_SUPPORT_DIR"
+  cp "$STEERMOUSE_SETTING" "$STEERMOUSE_SUPPORT_DIR/Device.smsetting"
+  ok "Restored SteerMouse settings (Device.smsetting) from dotfiles"
+
+  if [ -f "$STEERMOUSE_PLIST" ]; then
+    defaults import jp.plentycom.app.SteerMouse "$STEERMOUSE_PLIST"
+    ok "Imported SteerMouse preferences from dotfiles"
+  fi
+
+  # Restart the engine so the restored config takes effect immediately.
+  if $was_loaded && [ -f "$agent_plist" ]; then
+    launchctl bootstrap "$gui" "$agent_plist" >/dev/null 2>&1 || true
+    ok "Restarted SteerMouse engine"
+  fi
+}
+
 $DRY_RUN && echo "" && warn "DRY RUN — no changes will be made" && echo ""
 info "Selected profile: $PROFILE"
 if [ -f "$DOTFILES_PROFILE_MARKER" ]; then
@@ -426,6 +486,10 @@ fi
 # ─── 4b. Stats app configuration ─────────────────────────────
 info "Configuring Stats app..."
 configure_stats_app
+
+# ─── 4c. SteerMouse configuration ────────────────────────────
+info "Configuring SteerMouse..."
+configure_steermouse
 
 # ─── 5. Oh My Zsh ────────────────────────────────────────────
 info "Checking Oh My Zsh..."
